@@ -104,7 +104,7 @@ The network trains on paired LF responses and HF targets for the same physical c
 
 **Can I run an example without commercial solver?**
 
-Yes. The 2D notebook uses scikit-fem and includes setup instructions and results for three training seeds. For an introductory surrogate modelling tutorial, see our PMSE project. [Run the notebook](open_fem_comparison.ipynb) or [visit PMSE](https://github.com/shayansss/pmse).
+Yes. The 2D Python example uses scikit-fem and compares LF, ML, and HML on a strain-stiffening slab. It prints raw MSE and relative displacement and stress errors for three training seeds. Its docstring includes environment setup, and comments record measured reference results. Run `python open_fem_comparison.py`. For an introductory surrogate modelling tutorial, see our PMSE project. [View the script](open_fem_comparison.py) or [visit PMSE](https://github.com/shayansss/pmse).
 
 **Which studies extend related multi-fidelity surrogates in the next few years?**
 
@@ -125,4 +125,4 @@ I would like to thank everyone who contributed to this project, including the co
 
 We improved the code formatting and documentation and corrected minor issues in the data flow. An implementation that follows the study’s modelling and training procedure in a comparable Abaqus environment should produce similar results. Exact error values can vary across runs because of random initialization and training-data shuffling.
 
-Reproducing the original simulations exactly is challenging, even for me. Since graduating, I no longer have access to Abaqus through the institutions where I worked or collaborated. I created a Jupyter notebook with a simpler, open-source 2D example to show how a low-fidelity simulation can improve prediction accuracy when high-fidelity training data are scarce. [Run the 2D notebook](open_fem_comparison.ipynb).
+Reproducing the original simulations exactly is challenging, even for me. I created a simpler, open-source 2D Python example to show how a low-fidelity simulation can improve prediction accuracy when high-fidelity training data are scarce. [Run the 2D comparison](open_fem_comparison.py).
