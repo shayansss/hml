@@ -8,16 +8,19 @@ C
       DOUBLE PRECISION DEPTH,RPHI,G(10),RTHETA
       REAL RDEG
       INTEGER i, j
-      CHARACTER FilLoc*31, sdvNum*5
+      CHARACTER*256 OUTDIR
+      INTEGER LENOUTDIR
 C
       PARAMETER (ZERO=0.D0,ONE=1.D0,TWO=2.D0,TEN=10.D0,FOUR=4.D0,
      1 CONS1=5.235987755983D0,PI=3.14159265359D0,FFD=0.57735026919D0)
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-C     THIS SUBROUTINE SETS THE INITIAL VALUES OF THE NON-HOMOGENEOUS MATERIAL PARAMETERS
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C     THIS SUBROUTINE SETS THE INITIAL VALUES OF THE NON-HOMOGENEOUS
+C     MATERIAL PARAMETERS
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
-C     Note: this is a more generic subroutine, and I only activated the lines related to this study.
+C     Note: this is a more generic subroutine, and I only activated the
+C     lines related to this study.
 C
 C     STATEV ARGUMENTS:
 C     1       --->  CARTILAGE DEGENERATION TYPE
@@ -30,8 +33,10 @@ C     7 - 12  --->  ---
 C     13      --->  NEW SOLID MATERIAL CONSTANT
 C     14      --->  NEW FIBER CONSTANT
 C     15      --->  DET(F)
-C     16 - 42 --->  UPDATED FIBRILLAR DIRECTIONAL UNIT VECTORS WITHOUT PRESTRESS EFFECTS
-C     43 - 69 --->  INITIAL FIBRILLAR DIRECTIONAL UNIT VECTORS WITH PRESTRESS EFFECTS
+C     16 - 42 --->  UPDATED FIBRILLAR DIRECTIONAL UNIT VECTORS WITHOUT
+C     PRESTRESS EFFECTS
+C     43 - 69 --->  INITIAL FIBRILLAR DIRECTIONAL UNIT VECTORS WITH
+C     PRESTRESS EFFECTS
 C     70 - 75 --->  FIBRILLAR STRESS COMPONENTS
 C     76 - 81 --->  NON-FIBRILLAR STRESS COMPONENTS
 C     82 - 90 --->  INITIAL DFGRD1
@@ -41,14 +46,17 @@ C     STATEV(1)=1 ==>> HEALTHY CARTILAGE
 C     STATEV(1)=2 ==>> DEGENERATED CARTILAGE WITHOUT FIBRILARATION
 C     STATEV(1)=3 ==>> DEGENERATED CARTILAGE WITH FIBRILARATION
 C
-C       
-      FilLoc='C:\temp\HybridML\DATA.txt'
+C
+C     2d.py writes DATA.txt in the job output directory.
+C     A zero flag selects depth-based initialization. A nonzero flag
+C     selects saved parameters by element label and integration point.
+      CALL GETOUTDIR(OUTDIR,LENOUTDIR)
 C
       DO i = 2, NSTATV ! INITIALIZTION OF STATE VARIBLES
        STATEV(i)=ZERO
       ENDDO
 C
-      open(UNIT=28,FILE=FilLoc,STATUS='OLD')
+      open(UNIT=28,FILE=OUTDIR(1:LENOUTDIR)//'/DATA.txt',STATUS='OLD')
 	  read(28,*) i
 	  IF (i.NE.0) THEN
 	   i = 0
@@ -87,7 +95,7 @@ C
         G(9)=0.06D0
         G(10)=0.06D0
         STATEV(4)=G(INT(DEPTH*9)+1) ! GAG CONSTANT
-C       
+C
         IF (DEPTH.GT.0.3) THEN
          RPHI = PI/2
          RTHETA = ZERO
@@ -98,41 +106,42 @@ C
           RPHI=RDEG*PI/TWO
          ENDIF
         ENDIF
-C       
+C
         RTHETA = PI/TWO-RPHI ! JUST FOR 2D
-C       
-        STATEV(16)=COS(RPHI)      ! PRIMARY NVEC UNIT VECTOR DEGREES (RPHI, RTHETA, ...)
-        STATEV(17)=COS(RTHETA)   
+C
+        STATEV(16)=COS(RPHI)
+!       PRIMARY NVEC UNIT VECTOR DEGREES (RPHI, RTHETA, ...)
+        STATEV(17)=COS(RTHETA)
         STATEV(18)=ZERO
-	    
+
         STATEV(19)=COS(PI-RPHI)     ! OTHER PRIMARY NVEC UNIT VECTOR
         STATEV(20)=COS(RTHETA)
         STATEV(21)=ZERO
-	    
+
         STATEV(22)=ONE ! (0,PI/2,PI/2)
         STATEV(23)=ZERO
         STATEV(24)=ZERO
-	    
+
         STATEV(25)=ZERO  ! (PI/2,0,PI/2)
         STATEV(26)=ONE
         STATEV(27)=ZERO
-	    
+
         STATEV(28)=ZERO  ! (PI/2,PI/2,0)
         STATEV(29)=ZERO
         STATEV(30)=ONE
-	    
+
         STATEV(31)=FFD  ! (PI/4,PI/4,PI/4)
-        STATEV(32)=FFD  
-        STATEV(33)=FFD  
-	    
+        STATEV(32)=FFD
+        STATEV(33)=FFD
+
         STATEV(34)=-FFD     ! (-PI/4,PI/4,PI/4)
-        STATEV(35)=FFD  
-        STATEV(36)=FFD  
-	    
+        STATEV(35)=FFD
+        STATEV(36)=FFD
+
         STATEV(37)=FFD  ! (PI/4,-PI/4,PI/4)
-        STATEV(38)=-FFD     
-        STATEV(39)=FFD  
-	    
+        STATEV(38)=-FFD
+        STATEV(39)=FFD
+
         STATEV(40)=FFD  ! (PI/4,PI/4,-PI/4)
         STATEV(41)=FFD
         STATEV(42)=-FFD
@@ -171,9 +180,9 @@ C
       RETURN
       END
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-C     
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
 C
 C
@@ -210,9 +219,9 @@ C
      3 PROPS(NPROPS),COORDS(3),DROT(3,3),DFGRD0(3,3),DFGRD1(3,3),
      4 JSTEP(4)
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C     LOCAL PARAMETERS AND VARIABLES
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
       DOUBLE PRECISION TRANF(3,3),DET,IDENT(3,3),INDEX(2,6),ALPHA1,
      1 ALPHA2,IGAGD,NVEC0(27),RH,W1,W2,W3,W4,W5,W6,STRG(NTENS,NTENS),
@@ -225,17 +234,20 @@ C
      1 SEVEN=7.D0,SIX=6.D0,HALF=5.D-1,TEN=10D0)
 C
 C
-C     Note: this is a more generic subroutine, and I only activated the lines related to this study.
+C     Note: this is a more generic subroutine, and I only activated the
+C     lines related to this study.
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C     INITIALIZATION
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
       DO i = 1, 3
        DELTAV(i)=ONE ! KRONKER-DELTA IN VOIGT-NOTATION
        DO j = 1, 3
         IDENT(j,i) = ZERO ! KRONKER-DELTA 2ND ORDER TENSOR
-        TRANF(j,i) = ZERO ! TRANSOPSE OF DEFORMATION GRADIENT TENSOR (DFGRD1) IN THE END OF THE INCREMNT
+        TRANF(j,i) = ZERO
+!       TRANSOPSE OF DEFORMATION GRADIENT TENSOR (DFGRD1) IN THE END OF
+!       THE INCREMNT
        ENDDO
        IDENT(i,i) = ONE
       ENDDO
@@ -243,12 +255,15 @@ C
        STRESS(i)=ZERO ! CAUCHY STRESS TENSOR THAT SHOULD BE UPDATED
        STRS(i)=ZERO ! FIBRILLAR STRESS TENSOR
        DO j = 1,NTENS
-        DDSDDE(j,i)=ZERO ! JACOBIAN MATRIX TENSOR THAT SHOULD BE UPDATED.
+        DDSDDE(j,i)=ZERO
+!       JACOBIAN MATRIX TENSOR THAT SHOULD BE UPDATED.
        ENDDO
       ENDDO
 C
-C     ALPHA1=STATEV(4) ! DEPTH-DEPENDENT GAG CONSTANT (DEACTIVATED FOR THIS PARTICULAR STUDY)
-      ALPHA1=PROPS(3) ! DEPTH-DEPENDENT GAG CONSTANT (ONLY FOR THIS PARTICULAR STUDY)
+C     ALPHA1=STATEV(4) ! DEPTH-DEPENDENT GAG CONSTANT (DEACTIVATED FOR
+C     THIS PARTICULAR STUDY)
+      ALPHA1=PROPS(3)
+!     DEPTH-DEPENDENT GAG CONSTANT (ONLY FOR THIS PARTICULAR STUDY)
 C
       IF (JSTEP(1).EQ.1) THEN
         ALPHA2=ZERO ! GAG CONSTANT
@@ -262,7 +277,9 @@ C
       DO i=4,NTENS ! NTENS CONTROLS THE DIMENTIONALITY OF THE CODE
        DELTAV(i)=ZERO
       ENDDO
-      INDEX(1,1)=1 ! INDEX ARRAY ARE USED TO CIRCOMVENT ASSIGNING EQUAL COMPONENTS DUE TO SYMMYTRY OF HIYER ORDER TENSORS
+      INDEX(1,1)=1
+!     INDEX ARRAY ARE USED TO CIRCOMVENT ASSIGNING EQUAL COMPONENTS DUE
+!     TO SYMMYTRY OF HIYER ORDER TENSORS
       INDEX(2,1)=1
       INDEX(1,2)=2
       INDEX(2,2)=2
@@ -279,9 +296,9 @@ C
        NVEC0(i) = STATEV(42+i) ! INITIAL FIBRILLAR DIRECTIONS
       ENDDO
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C     DDSDDE DERIVATION VIA PERTURBATION METHOD (INITIALIZATION)
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
       KKK=1
       EP=10D-8
@@ -310,21 +327,25 @@ C
        STATEV(K6)=STATE(K6)
       ENDDO
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C     STRESS CALCULATIONS
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
       E1MP=PROPS(1) ! LINEAR MATERIAL CONSTANT OF FIBRILLAR PART
       E2MP=PROPS(2) ! NONLINEAR MATERIAL CONSTANT OF FIBRILLAR PART
       CALL TRANSPOSE(DFGRD1,TRANF)
-      CALL VMATMUL(DFGRD1,TRANF,NTENS,BVEC) ! BVEC IS THE LEFT CAUCHY-GREEN OR FINGER DEFORMATION TENSOR
-      CALL DETERMINANT(DFGRD1,DET) ! CURRENT VOLUME CHANGE FROM THE STRESS-FREE STATE
+      CALL VMATMUL(DFGRD1,TRANF,NTENS,BVEC)
+!     BVEC IS THE LEFT CAUCHY-GREEN OR FINGER DEFORMATION TENSOR
+      CALL DETERMINANT(DFGRD1,DET)
+!     CURRENT VOLUME CHANGE FROM THE STRESS-FREE STATE
       IF (JSTEP(1).EQ.1) THEN
         STATEV(15)=DET ! DET(F) WITH RESPE
       ELSE
-        DETC=DET/STATEV(15) ! CURRENT VOLUME CHANGE FROM THE PRESTRESSED STATE
+        DETC=DET/STATEV(15)
+!       CURRENT VOLUME CHANGE FROM THE PRESTRESSED STATE
       ENDIF
-      HH=NS0*(RH*C)/(TWO*C+SEVEN) ! CNTRIBUTION OF OTHER CONSTANTS ON FIBRILAR STRESS
+      HH=NS0*(RH*C)/(TWO*C+SEVEN)
+!     CNTRIBUTION OF OTHER CONSTANTS ON FIBRILAR STRESS
       IF (STATEV(1).NE.1) THEN
        E2MP=3670/FOUR   ! FOR OA
       ENDIF
@@ -332,7 +353,8 @@ C
       E2MP=E2MP*HH
 C       write(6,*) E1MP, E2MP, JSTEP(1)
       DO i=0,8
-       IF (i.EQ.2) THEN ! SECONDARY FIBRIL HAVE LOWER DENSITY BY C CONSTANT.
+       IF (i.EQ.2) THEN
+!      SECONDARY FIBRIL HAVE LOWER DENSITY BY C CONSTANT.
         E1MP=E1MP/C
         E2MP=E2MP/C
        ENDIF
@@ -342,18 +364,22 @@ C       write(6,*) E1MP, E2MP, JSTEP(1)
          FV1(m)=DFGRD1(m,n)*NVEC0(3*i+n)+FV1(m)
         ENDDO
        ENDDO
-       LANDA=SQRT(FV1(1)**TWO+FV1(2)**TWO+FV1(3)**TWO) ! LANDA IS THE ELONGATION
+       LANDA=SQRT(FV1(1)**TWO+FV1(2)**TWO+FV1(3)**TWO)
+!      LANDA IS THE ELONGATION
        EPS=LOG(LANDA) ! EPS IS THE FIBRIL LOGARITMIC STRIN
        DO n=1,3
         NEWV1(n)=FV1(n)/LANDA ! NEWV1 IS THE CURRENT FIBRIL DIRECTION
         STATEV(n+3*i+15)=NEWV1(n) ! DEGREES OF NEW DIRECTIONS
        ENDDO
        IF (EPS.GT.ZERO) THEN
-        STR=(E1MP+E2MP*EPS)*EPS*LANDA/DET ! STR IS THE LOCAL FIBRIL STRESS
+        STR=(E1MP+E2MP*EPS)*EPS*LANDA/DET
+!       STR IS THE LOCAL FIBRIL STRESS
         DO K6=1,NTENS
          K3=INDEX(1,K6)
          K4=INDEX(2,K6)
-         VV(K6)=NEWV1(K3)*NEWV1(K4) ! VV IS THE DYADIC PRODUCT OF CURRENT DIRECTION VECTORS THAT IS THE STRUCTRAL VECTOR
+         VV(K6)=NEWV1(K3)*NEWV1(K4)
+!        VV IS THE DYADIC PRODUCT OF CURRENT DIRECTION VECTORS THAT IS
+!        THE STRUCTRAL VECTOR
          STRS(K6)=STR*VV(K6) ! STRS IS THE GLOBAL FIBRIL STRESS
          STRESS(K6)=STRESS(K6)+STRS(K6)
         ENDDO
@@ -384,9 +410,9 @@ C       GAG=ALPHA1*(DETC**(-ALPHA2))-ALPHA1
        STRESS(K6)=NSTR(K6)+STRESS(K6)
       ENDDO
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C     DDSDDE DERIVATION VIA PERTURBATION METHOD (THE SECOND PART)
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
       IF (KKK.LT.NTENS) THEN
        DO K5=1,NTENS
@@ -417,9 +443,9 @@ C
        ENDDO
       ENDDO
 C
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C     OTHER STATEV UPDATES
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 C
       STATEV(13)=NS0/DET ! NEW SOLID MATERIAL CONSTANT
       STATEV(14)=RH/DET ! NEW SOLID MATERIAL CONSTANT

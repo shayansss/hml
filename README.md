@@ -21,14 +21,13 @@ author = {Seyed Shayan Sajjadinia and Bruno Carpentieri and Duraisamy Shriram an
 
 ## Dependency
 For machine learning implementation:
-- Jupyter notebook
 - Python = 3.6.13
 - tensorflow-gpu >= 1.15, < 2
 - dm-sonnet < 2
 - numpy
 - matplotlib
 - pandas
-- sklearn
+- scikit-learn
 
 For generation of datasets and contour plots:
 - Visual Studio = 2019 (at least the Community edition)
@@ -39,8 +38,6 @@ For generation of datasets and contour plots:
 You should install all the dependencies (tested successfully on Windows 10). For a simple installation of the Python libraries and relevant tools, use [(Ana)conda](https://www.anaconda.com/). For the numerical implementation, install the other software packages before the Abaqus installation, which can be tricky, as they should be linked properly (for the Fortran subroutine implementation). This is described (using some other similar versions) in [this tutorial](http://dx.doi.org/10.13140/RG.2.2.33539.32800). You can download the archive by
 
     git clone https://github.com/shayansss/hml
-
-As the address of the root directory of the local repository in your system may not be the same as the one set in the code, you should change it to your local address by correcting the values passed to: 1) the `parentFolder` local variable of the `abaqus` function inside the `hybrid_ml.ipynb` file; 2) the `os.chdir` function inside `3d.py`, `2d.py`, and `visualization.py`; 3) the `FilLoc` variable in `NONLIPLS.for`. Likewise, you can open the `NEW.cae` file and update the directory address of the Fortran subroutine file, accessible by finding the defined `Jobs` settings, where you can modify the address of the subroutine, and finally save this file.
 
 ## Dataset generation
 In the root directory, create the datasets automatically by the numerical solver using these commands:
@@ -53,31 +50,79 @@ In the root directory, create the datasets automatically by the numerical solver
  Note that depending on your system, it may take between minutes to hours to have them all.
 
 ## Experiment workflow
-By running the `hybrid_ml.ipynb` file, the runtimes of the numerical simulations are compared, and after that the datasets are preprocessed for the subsequent training steps. This file contains the training code for only the 3D models, whereas the main part of the 2D training code is available at `gnn.py` (to avoid any conflict between `sonnet` and `keras`). Also, for the contour plots, it employs the `Abaqus` function that calls Abaqus/CAE to create them via another script of Abaqus/CAE, i.e., `visualization.py`. All the results are then saved in the root directory.
+
+Run the full workflow from the repository root.
+
+```text
+python run_experiments.py --generate-datasets
+```
+
+Omit `--generate-datasets` to reuse existing CSV datasets and Abaqus output. The working directory defaults to the repository root. Set `--workdir` to keep numerical data, checkpoints, and reports in a different directory. Run `python run_experiments.py --help` for the available options.
+
+Use `--evaluate-2d` to reuse trained graph checkpoints for the 2D evaluations. By default, the workflow trains fresh checkpoints.
+
+For existing 2D data generated with a shared HF/LF material state, regenerate both 2D datasets and train fresh checkpoints before comparing prediction errors.
+
+The same workflow is available as a Python function.
+
+```python
+from run_experiments import generate_paper_results
+
+results = generate_paper_results(generate_datasets=True)
+```
+
+If the 2D graph model uses a separate environment, point `--gnn-python` to its Python executable with TensorFlow 1 and Sonnet 1. Abaqus must be available on PATH for dataset generation and contour plots, or supplied with `--abaqus`. When running with existing CSVs and without Abaqus, use `--no-contours`.
+
+The workflow saves `comparison.pdf`, `2d.pdf`, `3d.pdf`, their LaTeX tables, and the experiment metrics. With contours enabled, it renders `visualization_3d.png` and its legend directly from the high-fidelity `Job-1.odb`.
+
+The 2D plot compares ML and HML predictions. The additional HF target reconstruction row in `2d.tex` reproduces the paper's supplementary experiment in which the GNN receives the same HF response it is scored against. Its MSE measures reconstruction.
 
 ## Evaluation and expected results
+
 We ran tests for different simulations, hyperparameters, etc., and the results are illustrated and compared. These results demonstrate that the hybrid versions outperform their machine learning counterparts. Some metrics are selected to approximate the errors, in particular, the *pointwise mean square error* described in our [previous work](https://shayansss.github.io/files/2021_11.pdf).
 
 ## Experiment customization
-In the `hybrid_ml.ipynb` file, the hyperparameters can be changed. For this, you can modify the arguments of the `run_2d_experiments_on_samples` and `train_model` functions to define different architectures of the graph-based and deep learning models, respectively. On the other hand, the numerical models and physics problems can be changed using the options available in Abaqus. You can increase the fidelity of the constitutive equations by the `NONLIPLS.for` and `*.cae` files, although it may increase the computational costs extremely, covered in our previous studies of the [bone-cartilage modeling](https://shayansss.github.io/files/2019_09_preprint.pdf) and [pre-stress modeling](https://shayansss.github.io/files/2021_02.pdf). This procedure is straightforward, but regardless of any surrogate you implement using Abaqus, some knowledge of the Abaqus scripting is needed.
+The experiment hyperparameters are defined in `experiment_workflow.py`. The numerical models and physics problems can be changed using the options available in Abaqus. You can increase the fidelity of the constitutive equations by the `NONLIPLS.for` and `*.cae` files, although it may increase the computational costs extremely, covered in our previous studies of the [bone-cartilage modeling](https://shayansss.github.io/files/2019_09_preprint.pdf) and [pre-stress modeling](https://shayansss.github.io/files/2021_02.pdf). This procedure is straightforward, but regardless of any surrogate you implement using Abaqus, some knowledge of the Abaqus scripting is needed.
 
 ## FAQ
 
-**Does this method outperform the physics-informed machine learning algorithms?**
+**Does this method outperform physics-informed machine learning methods?**
 
-We have not carried out any comparative studies between these two groups of algorithms, as it is outside the scope of this research. But in general, physics-informed surrogates have typically more complex training implementation, while they might be faster (although not always) in inference. On the other hand, multi-fidelity surrogates, like what we developed, have usually straightforward training, but their efficiency is extremely dependent on the definition of a relevant and efficient low-fidelity numerical model (which might not be always available). Thus, both techniques have their own pros and cons. Indeed, we expect, in the future, to see studies with a combination of these techniques for very complex physics problems.
+We compared HML with purely data-driven ML surrogates. A comparison with physics-informed methods would require evaluating accuracy, training cost, and inference cost under comparable conditions.
 
-**Why do I receive different results?**
+**Why do I obtain different results?**
 
-If you correctly run the same code, you may observe a slight change in the results, as the learning algorithm has randomness in initialization, optimization, etc. This issue of reproducibility is ignored in our implementation, as its impact on the results is mostly minor and unimportant. On the other hand, if you change the modeling or training conditions, you should of course get different results, since our surrogate modelings have special assumptions, i.e., they are performed with limited computational resources; thus, few training samples are provided with very efficient and typical training conditions (as we typically expect when a surrogate is used for simulation acceleration).
+Random initialization, data shuffling, and differences in software or hardware can affect error values. Following the study's modelling and training procedure in a comparable environment should produce similar trends.
 
-**Is this research code ready to be used in my biomechanical research?**
+**Can I use this code in my biomechanical research?**
 
-The code is particularly developed for the implementation of our experiments and is open-sourced for more clarification of the paper. Therefore, application of them in other studies may require further modifications. 
+Yes. Adapt the geometry, material models, boundary conditions, and surrogate training to your application and assess its accuracy. The code assumes familiarity with finite element modelling and machine learning.
 
-**Can this repository be used to learn surrogate modeling by Abaqus and TensorFlow?**
+**How does HML use the low-fidelity model?**
 
-No. Please, do not use this repository to learn the basics of surrogate modeling, as you should already be familiar with it to understand the code here. For a simple tutorial of surrogate modeling, check out our other simpler open-sourced [project](https://github.com/shayansss/pmse).
+The network trains on paired LF responses and HF targets for the same physical cases. Each new prediction requires an LF solve followed by neural network evaluation. The LF model should capture useful response patterns at a lower computational cost.
+
+**Can I run an example without commercial solver?**
+
+Yes. The 2D notebook uses scikit-fem and includes setup instructions and results for three training seeds. For an introductory surrogate modelling tutorial, see our PMSE project. [Run the notebook](open_fem_comparison.ipynb) or [visit PMSE](https://github.com/shayansss/pmse).
+
+**Which studies extend related multi-fidelity surrogates in the next few years?**
+
+Later studies address limited HF data through physical data augmentation, learning across mesh resolutions, reduced-order representations, and uncertainty-aware operator learning.
+
+- **EHML — Sajjadinia et al. (2024).** Our Extended Hybrid Machine Learning framework combines physics-constrained data augmentation, graph learning, and autoencoder feature compression for knee cartilage modelling across physical fidelities and scales. The study investigates learning from few examples and transfer to larger-scale simulations. [Paper](https://doi.org/10.1109/ACCESS.2024.3416872) and [implementation](https://github.com/shayansss/ehml).
+
+- **Multifidelity graph neural networks — Taghizadeh et al. (2025, first published online in 2024).** This work combines LF and HF data in graph surrogates for mesh-based PDE simulations, targeting improved accuracy with lower training cost. It is closely related to learning from finite element meshes. [Paper](https://doi.org/10.1111/mice.13312).
+
+- **Multifidelity deep learning modelling of spatiotemporal lung mechanics (2025).** This study combines coarse- and fine-mesh lung simulations with dimensionality reduction and a multi-fidelity neural network to predict displacement and alveolar pressure fields. It illustrates the approach in another soft-tissue application. [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12504473/).
+
+- **A multi-fidelity Bayesian neural operator for mechanics of spinodal metamaterial — You et al. (2026).** This work combines LF finite element simulations with sparse HF experimental data. Bayesian operator learning, residual correction, and active sampling address prediction uncertainty and data acquisition. [Paper](https://doi.org/10.1038/s41524-026-02112-y).
 
 ## Other contributions
 I would like to thank everyone who contributed to this project, including the co-authors of the paper, anonymous reviewers, and others who provide useful feedback. Special thanks go to [Prof. Duraisamy Shriram](https://scholar.google.com/citations?user=HtBrxbsAAAAJ&hl=en) for his help in the implementation of the numerical 3D model.
+
+## Last update
+
+We improved the code formatting and documentation and corrected minor issues in the data flow. An implementation that follows the study’s modelling and training procedure in a comparable Abaqus environment should produce similar results. Exact error values can vary across runs because of random initialization and training-data shuffling.
+
+Reproducing the original simulations exactly is challenging, even for me. Since graduating, I no longer have access to Abaqus through the institutions where I worked or collaborated. I created a Jupyter notebook with a simpler, open-source 2D example to show how a low-fidelity simulation can improve prediction accuracy when high-fidelity training data are scarce. [Run the 2D notebook](open_fem_comparison.ipynb).
