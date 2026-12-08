@@ -85,7 +85,19 @@ We ran tests for different simulations, hyperparameters, etc., and the results a
 
 Set the experiment hyperparameters in `experiment_workflow.py`. Modify the geometry and boundary conditions in the Abaqus `*.cae` models and the material subroutine in `NONLIPLS.for`. These changes require familiarity with Abaqus scripting and constitutive modelling. Further details are available in our studies of bone-cartilage and pre-stress modelling. [Bone-cartilage study](https://shayansss.github.io/files/2019_09_preprint.pdf) and [pre-stress study](https://shayansss.github.io/files/2021_02.pdf).
 
-## Questions and answers
+## FAQ
+
+**How did multi-fidelity surrogate modelling evolve in the next few years?**
+
+Later studies address limited HF data through physical data augmentation, learning across mesh resolutions, reduced-order representations, and uncertainty-aware operator learning.
+
+- Our EHML study (Sajjadinia et al., 2024) combines physics-constrained data augmentation, graph learning, and autoencoder feature compression for knee cartilage modelling across physical fidelities and scales. The study investigates learning from few examples and transfer to larger-scale simulations. [Paper](https://doi.org/10.1109/ACCESS.2024.3416872) and [implementation](https://github.com/shayansss/ehml).
+
+- Taghizadeh et al. (2025, first published online in 2024) combine LF and HF data in graph surrogates for mesh-based PDE simulations, targeting improved accuracy with lower training cost. Their work is closely related to learning from finite element meshes. [Paper](https://doi.org/10.1111/mice.13312).
+
+- The 2025 study "Multifidelity deep learning modelling of spatiotemporal lung mechanics" combines coarse- and fine-mesh lung simulations with dimensionality reduction and a multi-fidelity neural network to predict displacement and alveolar pressure fields. It illustrates the approach in another soft-tissue application. [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12504473/).
+
+- You et al. (2026) combine LF finite element simulations with sparse HF experimental data to model spinodal metamaterials. Bayesian operator learning, residual correction, and active sampling address prediction uncertainty and data acquisition. [Paper](https://doi.org/10.1038/s41524-026-02112-y).
 
 **Does this method outperform physics-informed machine learning methods?**
 
@@ -94,18 +106,6 @@ We compared HML with purely data-driven ML surrogates. A comparison with physics
 **Can I run an example without a commercial solver?**
 
 Yes. The 2D Python example uses scikit-fem and compares LF, ML, and HML on a strain-stiffening slab. It prints raw MSE and relative displacement and stress errors for three training seeds. Its docstring includes environment setup, and comments record measured reference results. Run `python open_fem_comparison.py`. For an introductory surrogate modelling tutorial, see our PMSE project. [View the script](open_fem_comparison.py) or [visit PMSE](https://github.com/shayansss/pmse).
-
-**How did multi-fidelity surrogate modelling evolve in the next few years?**
-
-Later studies address limited HF data through physical data augmentation, learning across mesh resolutions, reduced-order representations, and uncertainty-aware operator learning.
-
-- **EHML — Sajjadinia et al. (2024).** Our Extended Hybrid Machine Learning framework combines physics-constrained data augmentation, graph learning, and autoencoder feature compression for knee cartilage modelling across physical fidelities and scales. The study investigates learning from few examples and transfer to larger-scale simulations. [Paper](https://doi.org/10.1109/ACCESS.2024.3416872) and [implementation](https://github.com/shayansss/ehml).
-
-- **Multifidelity graph neural networks — Taghizadeh et al. (2025, first published online in 2024).** This work combines LF and HF data in graph surrogates for mesh-based PDE simulations, targeting improved accuracy with lower training cost. It is closely related to learning from finite element meshes. [Paper](https://doi.org/10.1111/mice.13312).
-
-- **Multifidelity deep learning modelling of spatiotemporal lung mechanics (2025).** This study combines coarse- and fine-mesh lung simulations with dimensionality reduction and a multi-fidelity neural network to predict displacement and alveolar pressure fields. It illustrates the approach in another soft-tissue application. [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12504473/).
-
-- **A multi-fidelity Bayesian neural operator for mechanics of spinodal metamaterial — You et al. (2026).** This work combines LF finite element simulations with sparse HF experimental data. Bayesian operator learning, residual correction, and active sampling address prediction uncertainty and data acquisition. [Paper](https://doi.org/10.1038/s41524-026-02112-y).
 
 ## Other contributions
 I would like to thank everyone who contributed to this project, including the co-authors of the paper, anonymous reviewers, and others who provide useful feedback. Special thanks go to [Prof. Duraisamy Shriram](https://scholar.google.com/citations?user=HtBrxbsAAAAJ&hl=en) for his help in the implementation of the numerical 3D model.
