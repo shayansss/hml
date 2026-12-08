@@ -1,7 +1,7 @@
 # HML: Hybrid machine learning
 This repository contains the research code of our publication, entitled "[Multi-fidelity surrogate modeling through hybrid machine learning for biomechanical and finite element analysis of soft tissues](https://shayansss.github.io/files/2022_09.pdf)".
 
-Surrogates are typically used to speed up numerical simulations, based on the generated numerical results gathered inside some datasets by an expensive numerical solver to then train a machine learning model that can be used instead of the slow numerical model. Our hybrid machine learning (HML) algorithm utilized a similar method; However, it firstly has a reduced-order (but fast enough) numerical submodel that can give a rough estimate of the results, and secondly a machine learning submodel within this hybrid implementation improves the accuracy of the low-fidelity results to the level of the high-fidelity results. The main benefits of it, which is potentially applicable in many of the soft tissues' finite element simulations, are its non-destructive and efficient implementation (since it does not complicate learning and can work with limited data of multi-physics problems). Here, we performed some empirical tests, as elaborated in the paper.
+Hybrid machine learning (HML) combines an inexpensive numerical model with a neural network that learns to improve its predictions using high-fidelity training data. The aim is to accelerate soft-tissue finite element simulations while reducing the need for expensive training examples. The paper evaluates this approach on multiphysics biomechanics problems.
 
 ## Citation
 If this research data is useful for your work, kindly please consider citing our work ([DOI](https://doi.org/10.1016/j.compbiomed.2022.105699) | [PDF](https://shayansss.github.io/files/2022_06.pdf)):
@@ -89,8 +89,6 @@ Set the experiment hyperparameters in `experiment_workflow.py`. Modify the geome
 
 **How did multi-fidelity surrogate modelling evolve in the next few years?**
 
-Later studies address limited HF data through physical data augmentation, learning across mesh resolutions, reduced-order representations, and uncertainty-aware operator learning.
-
 - Our EHML study (Sajjadinia et al., 2024) combines physics-constrained data augmentation, graph learning, and autoencoder feature compression for knee cartilage modelling across physical fidelities and scales. The study investigates learning from few examples and transfer to larger-scale simulations. [Paper](https://doi.org/10.1109/ACCESS.2024.3416872) and [implementation](https://github.com/shayansss/ehml).
 
 - Taghizadeh et al. (2025, first published online in 2024) combine LF and HF data in graph surrogates for mesh-based PDE simulations, targeting improved accuracy with lower training cost. Their work is closely related to learning from finite element meshes. [Paper](https://doi.org/10.1111/mice.13312).
@@ -105,7 +103,11 @@ We compared HML with purely data-driven ML surrogates. A comparison with physics
 
 **Can I run an example without a commercial solver?**
 
-Yes. The 2D Python example uses scikit-fem and compares LF, ML, and HML on a strain-stiffening slab. It prints raw MSE and relative displacement and stress errors for three training seeds. Its docstring includes environment setup, and comments record measured reference results. Run `python open_fem_comparison.py`. For an introductory surrogate modelling tutorial, see our PMSE project. [View the script](open_fem_comparison.py) or [visit PMSE](https://github.com/shayansss/pmse).
+Yes. The 2D Python example uses scikit-fem and compares LF, ML, and HML on a strain-stiffening slab. It prints raw MSE and relative displacement and stress errors for three training seeds. Its docstring includes environment setup, and comments record measured reference results. Run `python open_fem_comparison.py`. [View the script](open_fem_comparison.py).
+
+**Can I use this repository to learn the basics of surrogate modelling?**
+
+No. The research code assumes advanced familiarity with Abaqus and machine learning. For a simpler introduction to surrogate modelling with Abaqus and TensorFlow, see our [PMSE project](https://github.com/shayansss/pmse).
 
 ## Other contributions
 I would like to thank everyone who contributed to this project, including the co-authors of the paper, anonymous reviewers, and others who provide useful feedback. Special thanks go to [Prof. Duraisamy Shriram](https://scholar.google.com/citations?user=HtBrxbsAAAAJ&hl=en) for his help in the implementation of the numerical 3D model.
