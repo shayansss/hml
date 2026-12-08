@@ -3,6 +3,8 @@ This repository contains the research code of our publication, entitled "[Multi-
 
 Hybrid machine learning (HML) combines an inexpensive numerical model with a neural network that learns to improve its predictions using high-fidelity training data. The aim is to accelerate soft-tissue finite element simulations while reducing the need for expensive training examples. The paper evaluates this approach on multiphysics biomechanics problems.
 
+![Overview of the HML prediction and training workflow](assets/workflow.png)
+
 ## Citation
 If this research data is useful for your work, kindly please consider citing our work ([DOI](https://doi.org/10.1016/j.compbiomed.2022.105699) | [PDF](https://shayansss.github.io/files/2022_06.pdf)):
 
