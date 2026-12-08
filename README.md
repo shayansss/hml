@@ -82,31 +82,20 @@ The 2D plot compares ML and HML predictions. The additional HF target reconstruc
 We ran tests for different simulations, hyperparameters, etc., and the results are illustrated and compared. These results demonstrate that the hybrid versions outperform their machine learning counterparts. Some metrics are selected to approximate the errors, in particular, the *pointwise mean square error* described in our [previous work](https://shayansss.github.io/files/2021_11.pdf).
 
 ## Experiment customization
-The experiment hyperparameters are defined in `experiment_workflow.py`. The numerical models and physics problems can be changed using the options available in Abaqus. You can increase the fidelity of the constitutive equations by the `NONLIPLS.for` and `*.cae` files, although it may increase the computational costs extremely, covered in our previous studies of the [bone-cartilage modeling](https://shayansss.github.io/files/2019_09_preprint.pdf) and [pre-stress modeling](https://shayansss.github.io/files/2021_02.pdf). This procedure is straightforward, but regardless of any surrogate you implement using Abaqus, some knowledge of the Abaqus scripting is needed.
 
-## FAQ
+Set the experiment hyperparameters in `experiment_workflow.py`. Modify the geometry and boundary conditions in the Abaqus `*.cae` models and the material subroutine in `NONLIPLS.for`. These changes require familiarity with Abaqus scripting and constitutive modelling. Further details are available in our studies of bone-cartilage and pre-stress modelling. [Bone-cartilage study](https://shayansss.github.io/files/2019_09_preprint.pdf) and [pre-stress study](https://shayansss.github.io/files/2021_02.pdf).
+
+## Questions and answers
 
 **Does this method outperform physics-informed machine learning methods?**
 
 We compared HML with purely data-driven ML surrogates. A comparison with physics-informed methods would require evaluating accuracy, training cost, and inference cost under comparable conditions.
 
-**Why do I obtain different results?**
-
-Random initialization, data shuffling, and differences in software or hardware can affect error values. Following the study's modelling and training procedure in a comparable environment should produce similar trends.
-
-**Can I use this code in my biomechanical research?**
-
-Yes. Adapt the geometry, material models, boundary conditions, and surrogate training to your application and assess its accuracy. The code assumes familiarity with finite element modelling and machine learning.
-
-**How does HML use the low-fidelity model?**
-
-The network trains on paired LF responses and HF targets for the same physical cases. Each new prediction requires an LF solve followed by neural network evaluation. The LF model should capture useful response patterns at a lower computational cost.
-
-**Can I run an example without commercial solver?**
+**Can I run an example without a commercial solver?**
 
 Yes. The 2D Python example uses scikit-fem and compares LF, ML, and HML on a strain-stiffening slab. It prints raw MSE and relative displacement and stress errors for three training seeds. Its docstring includes environment setup, and comments record measured reference results. Run `python open_fem_comparison.py`. For an introductory surrogate modelling tutorial, see our PMSE project. [View the script](open_fem_comparison.py) or [visit PMSE](https://github.com/shayansss/pmse).
 
-**Which studies extend related multi-fidelity surrogates in the next few years?**
+**How did multi-fidelity surrogate modelling evolve in the next few years?**
 
 Later studies address limited HF data through physical data augmentation, learning across mesh resolutions, reduced-order representations, and uncertainty-aware operator learning.
 
